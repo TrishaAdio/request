@@ -1,0 +1,14 @@
+config.env
+*.session
+*.session-journal
+*.db
+*.db-wal
+*.db-shm
+bot.log
+screen.log
+screenlog.*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
