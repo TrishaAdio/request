@@ -66,8 +66,8 @@ async def inline_menu(client: Client, query: InlineQuery) -> None:
             InlineQueryResultArticle(
                 title="Statistics",
                 description="Approvals, reach and uptime",
-                input_message_content=_content(await render_stats(True)),
-                reply_markup=k.stats_screen(True),
+                input_message_content=_content(await render_stats()),
+                reply_markup=k.stats_screen(),
             )
         )
 

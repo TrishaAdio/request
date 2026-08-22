@@ -140,6 +140,8 @@ HELP_TEXT = (
     "<code>/bcast</code> — send a message to every user"
 )
 
+OWNER_ONLY = "<b>Restricted</b>\n\nThis command is limited to the bot owner."
+
 SETUP_HINT = (
     "<b>Missing permission</b>\n\n"
     "I could not approve a request in <b>{chat}</b>. Promote me to admin there "

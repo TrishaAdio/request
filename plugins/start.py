@@ -108,11 +108,14 @@ async def navigate(client: Client, query: CallbackQuery) -> None:
         return
 
     if action == "stats":
+        if not is_admin:
+            await query.answer("Owner only.", show_alert=True)
+            return
+
         from plugins.stats import render_stats  # local import avoids a cycle
 
         await query.answer()
-        text = await render_stats(is_admin)
-        await anim.safe_edit(query.message, text, k.stats_screen(is_admin))
+        await anim.safe_edit(query.message, await render_stats(), k.stats_screen())
         return
 
     if action == "set":
@@ -127,3 +130,13 @@ async def navigate(client: Client, query: CallbackQuery) -> None:
         return
 
     await query.answer()
+
+
+# Every owner-restricted command, so a non-owner gets one clear reply instead of
+# silence. Group 1 means this only runs when the gated handler did not match.
+OWNER_GUARDED = ["stats", "set", "preview", "reset", "bcast"]
+
+
+@Client.on_message(filters.command(OWNER_GUARDED) & filters.private, group=1)
+async def owner_command_denied(client: Client, message: Message) -> None:
+    await message.reply_text(t.OWNER_ONLY, parse_mode=ParseMode.HTML)
