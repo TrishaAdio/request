@@ -175,9 +175,18 @@ async def main() -> None:
     check("danger applied", any(getattr(b, "style", None) == k.DANGER for b in flat))
     check("success applied", any(getattr(b, "style", None) == k.SUCCESS for b in flat))
 
+    check("owner sees stats button", any("Stats" in b.text for b in flat))
+
     guest = k.home("testbot", is_admin=False)
     guest_flat = [b for row in guest.inline_keyboard for b in row]
     check("guest hides welcome button", not any("Welcome" in b.text for b in guest_flat))
+    check("guest hides stats button", not any("Stats" in b.text for b in guest_flat))
+    check(
+        "guest has no stats callback",
+        not any("stats" in (b.callback_data or "") for b in guest_flat),
+        str([b.callback_data for b in guest_flat]),
+    )
+    check("guest still gets add + help buttons", len(guest_flat) >= 4)
 
     check("startchannel deep link", any("startchannel" in (b.url or "") for b in flat))
 
@@ -190,7 +199,7 @@ async def main() -> None:
 
     for name, markup in (
         ("help", k.help_screen(True)),
-        ("stats", k.stats_screen(True)),
+        ("stats", k.stats_screen()),
         ("settings", k.settings_screen(True, True)),
         ("settings plain", k.settings_screen(False, False)),
         ("confirm", k.confirm("a:yes", "a:no")),
@@ -249,6 +258,51 @@ async def main() -> None:
     check("report counts users", "13" in report and "10" in report)
     check("cancelled report differs", "stopped" in bc._report(
         {"sent": 1, "blocked": 0, "deleted": 0, "failed": 0}, 9, 1.0, True).lower())
+
+    section("owner-only access")
+    import plugins.stats as stats_mod
+    import plugins.start as start_mod
+
+    def filter_names(f):
+        """Names of every filter in a tree. `&` nests them as base/other."""
+        found = {type(f).__name__}
+        for attr in ("base", "other"):
+            child = getattr(f, attr, None)
+            if child is not None:
+                found |= filter_names(child)
+        return found
+
+    # Every /stats entry point must be gated, or the lockdown leaks.
+    for name in ("stats_command", "stats_callbacks"):
+        handlers = getattr(getattr(stats_mod, name), "handlers", [])
+        gated = all("AdminOnly" in filter_names(h.filters) for h, _ in handlers)
+        check(
+            "%s is admin-gated" % name,
+            bool(handlers) and gated,
+            str([filter_names(h.filters) for h, _ in handlers]),
+        )
+
+    denied = getattr(stats_mod, "stats_callback_denied", None)
+    check("stats callback fallback exists", denied is not None)
+    if denied is not None:
+        groups = [g for _, g in denied.handlers]
+        check("fallback sits in a later group", groups == [1], str(groups))
+
+    guard = getattr(start_mod, "owner_command_denied", None)
+    check("owner command fallback exists", guard is not None)
+    check("stats is in the guarded list", "stats" in start_mod.OWNER_GUARDED)
+    for command in ("set", "preview", "reset", "bcast"):
+        check("%s is guarded" % command, command in start_mod.OWNER_GUARDED)
+
+    import bot as bot_mod
+
+    public = [c.command for c in bot_mod.PUBLIC_COMMANDS]
+    owner = [c.command for c in bot_mod.OWNER_COMMANDS]
+    check("stats not advertised publicly", "stats" not in public, str(public))
+    check("stats advertised to owner", "stats" in owner)
+    check("owner list is a superset", set(public).issubset(set(owner)))
+
+    check("stats_screen takes no args", stats_mod.k.stats_screen() is not None)
 
     section("state")
     from helpers.state import Runtime

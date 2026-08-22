@@ -105,6 +105,7 @@ def home(bot_username: str, is_admin: bool = False) -> InlineKeyboardMarkup:
             btn("Share", switch_inline=""),
         ],
     ]
+    # Statistics are owner-only, so the entry point is not shown to anyone else.
     if is_admin:
         rows.append(
             [
@@ -112,8 +113,6 @@ def home(bot_username: str, is_admin: bool = False) -> InlineKeyboardMarkup:
                 btn("Stats", data="nav:stats"),
             ]
         )
-    else:
-        rows.append([btn("Stats", data="nav:stats")])
 
     rows.append([btn("Close", data="nav:close", style=DANGER)])
     return kb(rows)
@@ -127,14 +126,17 @@ def help_screen(is_admin: bool = False) -> InlineKeyboardMarkup:
     return kb(rows)
 
 
-def stats_screen(is_admin: bool = False) -> InlineKeyboardMarkup:
-    rows = [[btn("Refresh", data="stats:refresh", style=PRIMARY)]]
-    if is_admin:
-        rows[0].append(btn("Top chats", data="stats:chats"))
-    rows.append(
-        [btn("Back", data="nav:home"), btn("Close", data="nav:close", style=DANGER)]
+def stats_screen() -> InlineKeyboardMarkup:
+    """Only the owner ever reaches this screen, so every control is present."""
+    return kb(
+        [
+            [
+                btn("Refresh", data="stats:refresh", style=PRIMARY),
+                btn("Top chats", data="stats:chats"),
+            ],
+            [btn("Back", data="nav:home"), btn("Close", data="nav:close", style=DANGER)],
+        ]
     )
-    return kb(rows)
 
 
 def settings_screen(has_photo: bool, is_custom: bool) -> InlineKeyboardMarkup:

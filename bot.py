@@ -40,11 +40,12 @@ log = logging.getLogger("bot")
 PUBLIC_COMMANDS = [
     BotCommand("start", "Open the menu"),
     BotCommand("help", "How to set it up"),
-    BotCommand("stats", "Approval totals"),
     BotCommand("ping", "Check the bot is alive"),
 ]
 
+# /stats is owner-only, so it is not advertised in the public command list.
 OWNER_COMMANDS = PUBLIC_COMMANDS + [
+    BotCommand("stats", "Approval totals and reach"),
     BotCommand("set", "Set the welcome message"),
     BotCommand("preview", "Preview the welcome message"),
     BotCommand("reset", "Restore the default message"),

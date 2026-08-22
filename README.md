@@ -38,15 +38,20 @@ Other flags: `--reconfigure`, `--no-deps`, `--no-start`, `--dry-run`,
 | --- | --- | --- |
 | `/start` | anyone | Menu |
 | `/help` | anyone | Setup steps |
-| `/stats` | anyone | Approval totals; the owner also sees reach and health |
 | `/ping` | anyone | Latency and uptime |
+| `/stats` | owner | Approval totals, reach and health |
 | `/set` | owner | Set the welcome message |
 | `/preview` | owner | See the message as a member receives it |
 | `/reset` | owner | Restore the default message |
 | `/bcast` | owner | Send a message to every known user |
 
+Owner commands are restricted to `OWNER_ID` plus anyone listed in
+`SUDO_USERS`. For everyone else they are absent from the command menu, the
+Stats button is not rendered, and running one returns a short refusal. Pressing
+a stale owner button answers with an alert rather than acting.
+
 Inline mode works too: type `@yourbot` in any chat, optionally with `share`,
-`help`, `stats` or `welcome`.
+`help` or `welcome`. Inline statistics are owner-only as well.
 
 ### /set
 
